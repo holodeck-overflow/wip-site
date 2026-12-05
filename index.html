@@ -10,45 +10,51 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;800&display=swap" rel="stylesheet">
 <style>
-/* Swiss grid: strict columns, one colour block, oversized type */
-:root{--paper:#F4F4F1;--ink:#111111;--blue:#2340D6;--cols:12;--pad:4.17vw}
+/* Swiss grid: strict columns, one colour block, oversized type.
+   Theme loops between "man" (paper + cobalt) and "woman" (blush + rose). */
+:root{--cols:12;--pad:4.17vw;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{
+  --paper:#F4F4F1;--ink:#111111;--block:#2340D6;
   background-color:var(--paper);
   background-image:linear-gradient(to right,rgba(17,17,17,.07) 1px,transparent 1px);
   background-size:calc(100vw / var(--cols)) 100%;
   color:var(--ink);font-family:Syne,"Helvetica Neue",Arial,sans-serif;font-weight:500;
-  overflow:hidden;
+  overflow:hidden;transition:background-color 1.2s ease,color 1.2s ease;
 }
-main{position:relative;height:100svh;min-height:520px}
+body.fem{--paper:#F7ECEC;--ink:#2B1B21;--block:#C2456E}
+main{position:relative;height:100svh;min-height:560px}
 
-.meta{position:absolute;top:52px;left:var(--pad);display:grid;gap:8px;font-size:18px;line-height:1.2}
-.meta a{color:var(--ink);font-size:16px;text-decoration:none;border-bottom:1px solid transparent;width:max-content}
-.meta a:hover,.meta a:focus-visible{border-bottom-color:var(--ink);outline:none}
+.meta{position:absolute;top:52px;left:var(--pad);display:grid;gap:10px;font-size:20px;line-height:1.2}
+.meta a{color:inherit;font-size:17px;text-decoration:none;border-bottom:1px solid transparent;width:max-content}
+.meta a:hover,.meta a:focus-visible{border-bottom-color:currentColor;outline:none}
 
-.block{position:absolute;top:0;right:0;width:calc(100vw / 3);height:min(calc(100vw / 3),53.3svh);background:var(--blue);
-  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:0 36px 36px;transform-origin:top;animation:drop .9s cubic-bezier(.2,.8,.2,1) both}
-.block p{color:#fff;font-size:clamp(24px,2.8vw,40px);line-height:1}
-.block .tag{font-size:clamp(15px,1.25vw,18px);line-height:1.3;opacity:.85}
+.block{position:absolute;top:0;right:0;width:36vw;height:min(36vw,56svh);background:var(--block);
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:0 40px 40px;
+  transform-origin:top;animation:drop .9s var(--ease) both;transition:background-color 1.2s ease}
+.block p{color:#fff;line-height:1}
+.sk{font-size:clamp(30px,3.4vw,54px)}
+.tag{font-size:clamp(18px,1.6vw,26px);line-height:1.25!important;opacity:.92}
+.caret{display:inline-block;width:.08em;height:1em;margin-left:.06em;background:currentColor;vertical-align:-.12em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 
 h1{position:absolute;left:var(--pad);bottom:-.08em;font-weight:800;font-size:26.9vw;line-height:.8;letter-spacing:-.04em;
-  white-space:nowrap;animation:rise 1s cubic-bezier(.2,.8,.2,1) .15s both}
+  white-space:nowrap;animation:rise 1s var(--ease) .15s both}
 h1 span{display:inline}
 
 @keyframes drop{from{transform:scaleY(0)}to{transform:none}}
 @keyframes rise{from{transform:translateY(30%);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Phone: 6 columns, wordmark stacked W / I / P */
 @media (max-width:700px){
   :root{--cols:6;--pad:14px}
-  .meta{top:28px;left:20px;gap:6px;font-size:15px}
-  .meta a{font-size:13px}
-  .block{width:50vw;height:30.8svh;padding:0 18px 22px}
-  .block p{font-size:24px}
-  .block{gap:8px}
-  .block .tag{font-size:13px}
+  .meta{top:28px;left:20px;gap:8px;font-size:16px}
+  .meta a{font-size:14px}
+  .block{width:60vw;height:auto;min-height:34svh;padding:24px 20px 22px;gap:10px}
+  .sk{font-size:28px}
+  .tag{font-size:16px}
   h1{font-size:calc((100vw - 28px) / 1.885);line-height:.76;bottom:-.1em}
   h1 span{display:block}
 }
@@ -60,8 +66,35 @@ h1 span{display:inline}
     <span>Coming soon</span>
     <a href="mailto:hello@workinprogress.skin">hello@workinprogress.skin</a>
   </div>
-  <div class="block"><p>Skincare</p><p class="tag">for the work in progress</p></div>
+  <div class="block">
+    <p class="sk">Skincare</p>
+    <p class="tag">for the work in progress&nbsp;<span class="who"><span class="typed">man</span><span class="caret" aria-hidden="true"></span></span></p>
+  </div>
   <h1 aria-label="WIP"><span>W</span><span>I</span><span>P</span></h1>
 </main>
+<script>
+{
+  const body = document.body;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const typed = document.querySelector('.typed');
+  let timer = null;
+  const typeTo = word => {
+    clearInterval(timer);
+    if (calm) { typed.textContent = word; return; }
+    let deleting = true;
+    timer = setInterval(() => {
+      if (deleting) { typed.textContent = typed.textContent.slice(0, -1); if (!typed.textContent) deleting = false; }
+      else { typed.textContent = word.slice(0, typed.textContent.length + 1); if (typed.textContent === word) clearInterval(timer); }
+    }, 85);
+  };
+  const flip = () => {
+    const fem = body.classList.toggle('fem');
+    meta.content = fem ? '#F7ECEC' : '#F4F4F1';
+    typeTo(fem ? 'woman' : 'man');
+  };
+  setTimeout(() => { flip(); setInterval(flip, calm ? 6000 : 3800); }, 2600);
+}
+</script>
 </body>
 </html>
