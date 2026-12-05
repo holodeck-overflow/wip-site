@@ -50,16 +50,16 @@ h1 span{display:inline}
 @keyframes rise{from{transform:translateY(30%);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Phone: full-width colour block on top (with email), stacked W / I / P bleeding off the left edge */
+/* Phone: full-width colour block on top, stacked W / I / P fitted below, email at the foot */
 @media (max-width:700px){
   :root{--pad:20px}
-  .block{width:100vw;height:36svh;padding:0 20px 22px;gap:10px}
+  .block{width:100vw;height:40svh;padding:0 20px 24px;gap:10px}
   .soon{top:22px;left:20px;font-size:15px;color:#fff;z-index:2}
-  .mail{top:44px;left:20px;font-size:14px;color:#fff;opacity:.85;z-index:2}
   .sk{font-size:32px}
   .tag{font-size:17px}
-  h1{left:-.1em;bottom:24px;font-size:min(calc((100vw - 16px) / 1.885),calc((64svh - 64px) / 2.3));line-height:.76}
+  h1{left:16px;bottom:64px;font-size:min(calc((100vw - 36px) / 1.885),calc((60svh - 120px) / 2.3));line-height:.76}
   h1 span{display:block}
+  .mail{top:auto;bottom:22px;left:20px;font-size:15px}
 }
 </style>
 </head>
