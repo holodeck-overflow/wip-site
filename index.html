@@ -6,6 +6,8 @@
 <title>WIP — Skincare, coming soon</title>
 <meta name="description" content="WIP skincare. Coming soon.">
 <meta name="theme-color" content="#F4F4F1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232340D6'/%3E%3Cpath d='M5 10l5 13 6-10 6 10 5-13' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAELElEQVR42u3dUVLbQBBFUWnKOyE/sAqyclgF+YG1wH8qSeHYGnW/OXcDsdS3n55kR+zbCTw8v31uiOfj9Wmf/W/uBEaS4DuJkST3TmIkyT3IjLO5pzs7kZGU1oPMSErrnchISutBZiSl9SAzkqQeZEaS1IPMSJJ6kBlJUg8yI0nq4RQhiSGdkZTSg8xIklrlQHblkM7onNKDzEiSWuXAGk85gNZCqxtIqB0SGioHUFpodQMptUNCQ+UACA1MYNefIaEBQgOEBggNQgOEBggNEBogNAgNEBogNEBogNAgNEBogNAAoQFCg9AAoQFCA+FCv788mo7ZXM3FycItc/rx89fmRTNXSFzthBG59qwu0hhJqX1KQl8rspTuWQfPmNtFGmPGzGfJfSEykurIIZXjCInVjrynT0fM9CKNkZTavinE5pvCE2qB9M98vHpvZy7G5QujzZ+kyNnosxOt+vF0m6UOfbIAqhSh49KM1MWFXvHm8NbPVfG4OlZHCV1o8JJ6UaErDf7en6XKsXVdrrHy0wicw5FuqBwFU0z1KCq0bw4t6uwrt4QuulAWltBxN0ykLii02mFZZz4okNDFl8jSFhRaSlvWWY9xJXSD5bG0hCYVodUOjwn7f2ssof2+QkKTzsISuukPlqoNu5t8s2euckh9lcPNYc6ipf2HZgnddDlcPQhNFkKrHcmLl/j+FAktnSW0lPYukKqPZyV0wCK4qhCaFIRWO1IWMvllmhJaOktoWExCF60dsySo8sOs9Hd3D4k2T+YZA189pUf6TwzPHvAZqfW3Y17hLysM6ZwvuIRGe3lXrR5jheH/Plw1JPeqM1SNc4bsBpHQbYZbKbHeXx6XEnus1DmrDTbhBrHaMbgpJKmEJoTjrfrZJXSBAUt1Qksr9BF6RTm6HXPVzyuhLaCEJsnax1z5c0poiyehcZzMFiRY6FWHW/m4q89EQls2CQ0LQ+igwapChDZUi0Nog61z7F1mIKEtloQms0UitKFaZkIbqIUOFnr1oZ5x/N3OuYS2RBKazD4ToQ3UQhPaMC01oUFo6dktAZ0DCR03SNUjSGjDdG4ldOAgLTahQej8dPLSxIzE3x+e3z63hV9mnnbJXv1cDG/9dB+QdC7GqoNMvpla+VxEVI5rLrurPRVY7VxECo3NUw6A0AChAUIDhAahAUIDhAYIDRAaKwn98fq0Ow1I4OP1aZfQUDkAQgOzhNajkdCfJTRUDqCF0GoHutcNCQ2VA2gjtNqBznXjjwlNanSVWeXAGh1aSqNjOv8zoUmNbjKrHFjrsZ2URqd0/lZCkxpdZP525SA1Osh8VYcmNarLfPVNIalRWeb/espBalSVedu27SY5vSwdVUS+y3NoaY1KMt+c0NIaVUS++zeF0hoV3DlMQomNMwJwSqqSG7Ou4qfUBIIT+Ci+AIGtFPhb6oZ7AAAAAElFTkSuQmCC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;800&display=swap" rel="stylesheet">
@@ -22,6 +24,8 @@ body{
   overflow:hidden;transition:background-color 1.2s ease,color 1.2s ease;
 }
 body.fem{--paper:#F7ECEC;--ink:#2B1B21;--block:#C2456E}
+body.dusk{--paper:#F1EBE1}
+body.dusk.fem{--paper:#F5E4DE}
 main{position:relative;height:100svh;min-height:560px}
 #keys{position:fixed;inset:0;width:100vw;height:100svh;z-index:0;pointer-events:none}
 .meta,.block,h1{z-index:1}
@@ -43,7 +47,19 @@ main{position:relative;height:100svh;min-height:560px}
 
 h1{position:absolute;left:var(--pad);bottom:-.08em;font-weight:800;font-size:26.9vw;line-height:.8;letter-spacing:-.04em;
   white-space:nowrap;animation:rise 1s var(--ease) .15s both}
-h1 span{display:inline}
+h1 span{display:inline-block;transform-origin:50% 100%}
+h1,.spell{transition:opacity .5s ease,transform .7s var(--ease)}
+.spell{position:absolute;z-index:1;left:var(--pad);bottom:-.08em;font-weight:800;line-height:.8;letter-spacing:-.04em;
+  white-space:nowrap;opacity:0;transform:translateY(25%);pointer-events:none}
+.spell span{display:inline-block}
+body.spelling h1{opacity:0;transform:translateY(-12%)}
+body.spelling .spell{opacity:1;transform:none}
+.block{touch-action:none;user-select:none;-webkit-user-select:none}
+.block.holding{transform:scale(.985);transition:transform .2s ease,background-color 1.2s ease}
+.toast{position:fixed;z-index:3;left:var(--pad);top:44%;max-width:min(420px,80vw);padding:18px 22px;background:var(--ink);color:var(--paper);
+  font-size:17px;line-height:1.35;opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .4s var(--ease);pointer-events:none}
+.toast.show{opacity:1;transform:none;pointer-events:auto}
+.toast small{display:block;margin-top:6px;font-size:13px;opacity:.7}
 
 @keyframes drop{from{transform:scaleY(0)}to{transform:none}}
 @keyframes rise{from{transform:translateY(30%);opacity:0}to{transform:none;opacity:1}}
@@ -61,6 +77,9 @@ h1 span{display:inline}
   .tag{font-size:16px}
   h1{font-size:min(calc((100vw - 28px) / 1.885),calc((66svh - 70px) / 2.2));line-height:.76;bottom:-.1em}
   h1 span{display:block}
+  .spell{bottom:-.1em;line-height:.76;white-space:normal}
+  .spell span{display:block}
+  .toast{top:calc(34svh + 52px);left:20px;font-size:15px}
 }
 </style>
 </head>
@@ -77,7 +96,9 @@ h1 span{display:inline}
     <p class="tag">for the work in progress&nbsp;<span class="who"><span class="typed">man</span><span class="caret" aria-hidden="true"></span></span></p>
   </div>
   <h1 aria-label="WIP"><span>W</span><span>I</span><span>P</span></h1>
+  <div class="spell" aria-hidden="true"><span>work</span> <span>in</span> <span>progress</span></div>
 </main>
+<div class="toast" role="status" aria-live="polite"></div>
 <script>
 {
   const body = document.body;
@@ -96,10 +117,66 @@ h1 span{display:inline}
   };
   const flip = () => {
     const fem = body.classList.toggle('fem');
-    meta.content = fem ? '#F7ECEC' : '#F4F4F1';
+    meta.content = getComputedStyle(body).getPropertyValue('--paper').trim() || (fem ? '#F7ECEC' : '#F4F4F1');
     typeTo(fem ? 'woman' : 'man');
   };
-  setTimeout(() => { flip(); setInterval(flip, calm ? 6000 : 3800); }, 2600);
+  let loop = null;
+  const startLoop = () => { clearInterval(loop); loop = setInterval(flip, calm ? 6000 : 3800); };
+  setTimeout(() => { flip(); startLoop(); }, 2600);
+
+  // Easter egg: evenings (6pm to 6am, visitor's local time) are slightly warmer.
+  const dusk = () => { const h = new Date().getHours(); body.classList.toggle('dusk', h >= 18 || h < 6); };
+  dusk(); setInterval(dusk, 600000);
+
+  // Easter egg: press and hold the colour block to switch man / woman yourself.
+  const blockEl = document.querySelector('.block');
+  let hold = null;
+  blockEl.addEventListener('pointerdown', () => {
+    blockEl.classList.add('holding');
+    hold = setTimeout(() => { flip(); startLoop(); blockEl.classList.remove('holding'); }, 550);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => blockEl.addEventListener(t, () => { clearTimeout(hold); blockEl.classList.remove('holding'); }));
+
+  // Easter egg: click a big letter and it bounces.
+  document.querySelectorAll('h1 span').forEach(l => l.addEventListener('click', () => {
+    if (calm) return;
+    l.animate([
+      { transform: 'none' }, { transform: 'translateY(-16%) scaleY(1.04)' }, { transform: 'translateY(3%) scaleY(.93)' },
+      { transform: 'translateY(-5%)' }, { transform: 'translateY(1%)' }, { transform: 'none' }
+    ], { duration: 900, easing: 'ease-out' });
+  }));
+
+  // Easter egg: type "wip" and the letters spell out "work in progress".
+  const h1 = document.querySelector('h1');
+  h1.addEventListener('animationend', () => { h1.style.animation = 'none'; });
+  const spell = document.querySelector('.spell');
+  let typedKeys = '', spelling = null;
+  const fit = () => {
+    spell.style.fontSize = '100px';
+    const phone = innerWidth <= 700;
+    const w = phone ? Math.max(...[...spell.children].map(c => c.getBoundingClientRect().width)) : spell.getBoundingClientRect().width;
+    const avail = innerWidth - (phone ? 28 : innerWidth * 0.0834);
+    let fs = 100 * avail / w;
+    if (phone) fs = Math.min(fs, (innerHeight * 0.62) / 2.3);
+    spell.style.fontSize = fs + 'px';
+  };
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    typedKeys = (typedKeys + e.key.toLowerCase()).slice(-3);
+    if (typedKeys !== 'wip') return;
+    fit(); body.classList.add('spelling');
+    clearTimeout(spelling); spelling = setTimeout(() => body.classList.remove('spelling'), 2800);
+  });
+
+  // Easter egg: play every key in one sweep to reveal a secret.
+  const toast = document.querySelector('.toast');
+  let toastTimer = null;
+  const reveal = () => {
+    toast.innerHTML = 'You played the whole thing.<br>You\u2019re officially a work in progress.<small>Secret found \u2014 tell us when you email.</small>';
+    toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 6000);
+  };
+  toast.addEventListener('click', () => toast.classList.remove('show'));
 
   // Columns as piano keys: move across them to play. Sound is opt-in via the button.
   const cv = document.getElementById("keys"), cx = cv.getContext('2d');
@@ -144,14 +221,22 @@ h1 span{display:inline}
       g.gain.value = lv; o.connect(g).connect(out); o.start(t); o.stop(t + 1.5);
     });
   };
+  let run = { dir: 0, n: 0, start: 0, prev: -1 };
+  const sweep = i => {
+    const now = performance.now(), d = i - run.prev;
+    if (Math.abs(d) === 1 && (run.dir === 0 || run.dir === d) && now - run.start < 2500) { run.dir = d; run.n++; }
+    else run = { dir: 0, n: 1, start: now, prev: i };
+    run.prev = i;
+    if (run.n >= keys.length) { run = { dir: 0, n: 0, start: 0, prev: -1 }; reveal(); }
+  };
   const press = i => {
     const k = keys[i]; if (!k) return;
-    k.lv = 1; note(k.hz);
+    k.lv = 1; note(k.hz); sweep(i);
     if (!running) { running = true; requestAnimationFrame(tick); }
   };
   const at = x => Math.min(keys.length - 1, Math.max(0, Math.floor(x / (W / keys.length))));
   addEventListener('pointermove', e => { const i = at(e.clientX); if (i !== lastKey) { lastKey = i; if (!calm) press(i); } }, { passive: true });
-  addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; lastKey = at(e.clientX); press(lastKey); }, { passive: true });
+  addEventListener('pointerdown', e => { if (e.target.closest('a,button,.block')) return; lastKey = at(e.clientX); press(lastKey); }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { lastKey = -1; });
   sndBtn.addEventListener('click', () => {
     soundOn = !soundOn;
