@@ -50,12 +50,13 @@ h1 span{display:inline}
 /* Phone: 6 columns, wordmark stacked W / I / P */
 @media (max-width:700px){
   :root{--cols:6;--pad:14px}
-  .meta{top:28px;left:20px;gap:8px;font-size:16px}
-  .meta a{font-size:14px}
-  .block{width:60vw;height:auto;min-height:34svh;padding:24px 20px 22px;gap:10px}
+  .meta{position:static;font-size:16px}
+  .meta span{position:absolute;top:28px;left:20px}
+  .meta a{position:absolute;top:calc(34svh + 18px);left:20px;font-size:14px}
+  .block{width:60vw;height:34svh;padding:24px 20px 22px;gap:10px}
   .sk{font-size:28px}
   .tag{font-size:16px}
-  h1{font-size:calc((100vw - 28px) / 1.885);line-height:.76;bottom:-.1em}
+  h1{font-size:min(calc((100vw - 28px) / 1.885),calc((66svh - 70px) / 2.2));line-height:.76;bottom:-.1em}
   h1 span{display:block}
 }
 </style>
