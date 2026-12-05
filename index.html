@@ -14,17 +14,17 @@
    Theme loops between "man" (paper + cobalt) and "woman" (blush + rose). */
 :root{--cols:12;--pad:4.17vw;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:pinch-zoom}
 body{
   --paper:#F4F4F1;--ink:#111111;--block:#2340D6;
   background-color:var(--paper);
-  background-image:linear-gradient(to right,rgba(17,17,17,.07) 1px,transparent 1px);
-  background-size:calc(100vw / var(--cols)) 100%;
   color:var(--ink);font-family:Syne,"Helvetica Neue",Arial,sans-serif;font-weight:500;
   overflow:hidden;transition:background-color 1.2s ease,color 1.2s ease;
 }
 body.fem{--paper:#F7ECEC;--ink:#2B1B21;--block:#C2456E}
 main{position:relative;height:100svh;min-height:560px}
+#strings{position:fixed;inset:0;width:100vw;height:100svh;z-index:0;pointer-events:none}
+.meta,.block,h1{z-index:1}
 
 .meta{position:absolute;top:52px;left:var(--pad);display:grid;gap:10px;font-size:20px;line-height:1.2}
 .meta a{color:inherit;font-size:17px;text-decoration:none;border-bottom:1px solid transparent;width:max-content}
@@ -62,6 +62,7 @@ h1 span{display:inline}
 </style>
 </head>
 <body>
+<canvas id="strings" aria-hidden="true"></canvas>
 <main>
   <div class="meta">
     <span>Coming soon</span>
@@ -95,6 +96,59 @@ h1 span{display:inline}
     typeTo(fem ? 'woman' : 'man');
   };
   setTimeout(() => { flip(); setInterval(flip, calm ? 6000 : 3800); }, 2600);
+
+  // Grid lines as plucked strings: sweep the cursor or a finger across them.
+  const cv = document.getElementById('strings'), cx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, strings = [], running = false, last = null;
+  const layout = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = cv.clientHeight || innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cols = W <= 700 ? 6 : 12;
+    strings = Array.from({ length: cols }, (_, i) => ({ x: Math.round(i * W / cols) + .5, a: 0, v: 0, y: H / 2 }));
+    draw();
+  };
+  const ink = () => body.classList.contains('fem') ? '43,27,33' : '17,17,17';
+  const draw = () => {
+    cx.clearRect(0, 0, W, H);
+    const rgb = ink();
+    for (const s of strings) {
+      const glow = Math.min(Math.abs(s.a) / 18, 1);
+      cx.strokeStyle = `rgba(${rgb},${0.07 + glow * 0.4})`;
+      cx.lineWidth = 1 + glow * 0.6;
+      cx.beginPath(); cx.moveTo(s.x, 0);
+      if (Math.abs(s.a) < 0.05) cx.lineTo(s.x, H);
+      else cx.quadraticCurveTo(s.x + s.a * 2, s.y, s.x, H);
+      cx.stroke();
+    }
+  };
+  const tick = () => {
+    let live = false;
+    for (const s of strings) {
+      s.v += -0.16 * s.a; s.v *= 0.94; s.a += s.v;
+      if (Math.abs(s.a) > 0.05 || Math.abs(s.v) > 0.05) live = true; else { s.a = 0; s.v = 0; }
+    }
+    draw();
+    if (live) requestAnimationFrame(tick); else running = false;
+  };
+  const pluck = (x, y) => {
+    if (last && !calm) {
+      const dx = x - last.x;
+      for (const s of strings) {
+        if ((last.x - s.x) * (x - s.x) < 0) {
+          s.y = Math.max(40, Math.min(H - 40, y));
+          s.v += Math.sign(dx) * Math.min(Math.abs(dx) * 0.5 + 3, 14);
+          if (!running) { running = true; requestAnimationFrame(tick); }
+        }
+      }
+    }
+    last = { x, y };
+  };
+  addEventListener('pointermove', e => pluck(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', e => { last = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  addEventListener('pointerleave', () => { last = null; });
+  addEventListener('resize', layout);
+  new MutationObserver(() => { if (!running) draw(); }).observe(body, { attributes: true, attributeFilter: ['class'] });
+  layout();
 }
 </script>
 </body>
