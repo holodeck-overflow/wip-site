@@ -28,8 +28,9 @@ main{position:relative;height:100svh;min-height:520px}
 .meta a:hover,.meta a:focus-visible{border-bottom-color:var(--ink);outline:none}
 
 .block{position:absolute;top:0;right:0;width:calc(100vw / 3);height:min(calc(100vw / 3),53.3svh);background:var(--blue);
-  display:flex;align-items:flex-end;padding:0 36px 36px;transform-origin:top;animation:drop .9s cubic-bezier(.2,.8,.2,1) both}
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:0 36px 36px;transform-origin:top;animation:drop .9s cubic-bezier(.2,.8,.2,1) both}
 .block p{color:#fff;font-size:clamp(24px,2.8vw,40px);line-height:1}
+.block .tag{font-size:clamp(15px,1.25vw,18px);line-height:1.3;opacity:.85}
 
 h1{position:absolute;left:var(--pad);bottom:-.08em;font-weight:800;font-size:26.9vw;line-height:.8;letter-spacing:-.04em;
   white-space:nowrap;animation:rise 1s cubic-bezier(.2,.8,.2,1) .15s both}
@@ -46,6 +47,8 @@ h1 span{display:inline}
   .meta a{font-size:13px}
   .block{width:50vw;height:30.8svh;padding:0 18px 22px}
   .block p{font-size:24px}
+  .block{gap:8px}
+  .block .tag{font-size:13px}
   h1{font-size:calc((100vw - 28px) / 1.885);line-height:.76;bottom:-.1em}
   h1 span{display:block}
 }
@@ -57,7 +60,7 @@ h1 span{display:inline}
     <span>Coming soon</span>
     <a href="mailto:hello@workinprogress.skin">hello@workinprogress.skin</a>
   </div>
-  <div class="block"><p>Skincare</p></div>
+  <div class="block"><p>Skincare</p><p class="tag">for the work in progress</p></div>
   <h1 aria-label="WIP"><span>W</span><span>I</span><span>P</span></h1>
 </main>
 </body>
