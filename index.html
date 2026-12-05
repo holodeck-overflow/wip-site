@@ -2,70 +2,63 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WIP — coming soon</title>
-<meta name="description" content="WIP. For the work in progress man. Coming soon.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIP — Skincare, coming soon</title>
+<meta name="description" content="WIP skincare. Coming soon.">
+<meta name="theme-color" content="#F4F4F1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,800;1,6..96,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE luxe, confident, quiet. IDEA the mark is a work in progress: drawn in gold line, then cast solid.
-   PICTURE the WIP mark as editable vector, drawing itself, then a light sweep.
-   COLOUR black ground, gold. TYPE Bodoni Moda. LAYOUT one centred screen. */
-:root{--bg:#070605;--gold1:#7a5a1e;--gold2:#e9c66b;--gold3:#fff3c4;--ink:#cdb27a;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+/* Swiss grid: strict columns, one colour block, oversized type */
+:root{--paper:#F4F4F1;--ink:#111111;--blue:#2340D6;--cols:12;--pad:4.17vw}
+*{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(ellipse at 50% 45%,#1a140b 0%,var(--bg) 60%);color:var(--ink);font-family:"Bodoni Moda",Didot,"Times New Roman",serif;overflow:hidden}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(to right,rgba(17,17,17,.07) 1px,transparent 1px);
+  background-size:calc(100vw / var(--cols)) 100%;
+  color:var(--ink);font-family:Syne,"Helvetica Neue",Arial,sans-serif;font-weight:500;
+  overflow:hidden;
+}
+main{position:relative;height:100svh;min-height:520px}
 
-main{min-height:100svh;display:grid;place-items:center;padding:24px;text-align:center}
-.mark{display:grid;justify-items:center;gap:clamp(14px,2.5vw,26px)}
+.meta{position:absolute;top:52px;left:var(--pad);display:grid;gap:8px;font-size:18px;line-height:1.2}
+.meta a{color:var(--ink);font-size:16px;text-decoration:none;border-bottom:1px solid transparent;width:max-content}
+.meta a:hover,.meta a:focus-visible{border-bottom-color:var(--ink);outline:none}
 
-/* Logo: vector text that draws on, fills, then shines */
-.logo{width:clamp(260px,56vw,620px);height:auto;overflow:visible;filter:drop-shadow(0 6px 30px rgba(233,198,107,.16))}
-.logo text{font-family:"Bodoni Moda",Didot,serif;font-weight:800;font-size:200px;letter-spacing:4px}
-.line{fill:none;stroke:var(--gold2);stroke-width:1.6;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.6s cubic-bezier(.65,0,.35,1) .3s forwards, fadeline 1s ease 3.1s forwards}
-.solid{fill:url(#gold);opacity:0;animation:cast 1.2s ease 2.3s forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes fadeline{to{stroke-opacity:0}}
-@keyframes cast{to{opacity:1}}
+.block{position:absolute;top:0;right:0;width:calc(100vw / 3);height:min(calc(100vw / 3),53.3svh);background:var(--blue);
+  display:flex;align-items:flex-end;padding:0 36px 36px;transform-origin:top;animation:drop .9s cubic-bezier(.2,.8,.2,1) both}
+.block p{color:#fff;font-size:clamp(24px,2.8vw,40px);line-height:1}
 
-.rule{width:clamp(60px,10vw,110px);height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);transform:scaleX(0);animation:grow 1s ease 3s forwards}
-@keyframes grow{to{transform:scaleX(1)}}
-.tag{margin:0;font-style:italic;font-weight:400;font-size:clamp(18px,2.6vw,26px);opacity:0;animation:rise 1.4s ease 3.3s forwards}
-.contact{position:fixed;left:0;right:0;bottom:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:14px;letter-spacing:.04em;opacity:0;animation:rise 1.4s ease 3.8s forwards}
-.contact a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(205,178,122,.35);padding-bottom:2px;transition:color .2s,border-color .2s}
-.contact a:hover,.contact a:focus-visible{color:var(--gold3);border-color:var(--gold2);outline:none}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{position:absolute;left:var(--pad);bottom:-.08em;font-weight:800;font-size:26.9vw;line-height:.8;letter-spacing:-.04em;
+  white-space:nowrap;animation:rise 1s cubic-bezier(.2,.8,.2,1) .15s both}
+h1 span{display:inline}
 
-/* Reduced motion: show the finished state straight away */
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .line{display:none}.solid,.tag,.contact{opacity:1}.rule{transform:none}
+@keyframes drop{from{transform:scaleY(0)}to{transform:none}}
+@keyframes rise{from{transform:translateY(30%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Phone: 6 columns, wordmark stacked W / I / P */
+@media (max-width:700px){
+  :root{--cols:6;--pad:14px}
+  .meta{top:28px;left:20px;gap:6px;font-size:15px}
+  .meta a{font-size:13px}
+  .block{width:50vw;height:30.8svh;padding:0 18px 22px}
+  .block p{font-size:24px}
+  h1{font-size:calc((100vw - 28px) / 1.885);line-height:.76;bottom:-.1em}
+  h1 span{display:block}
 }
 </style>
 </head>
 <body>
 <main>
-  <div class="mark">
-    <svg class="logo" viewBox="0 0 620 230" role="img" aria-label="WIP">
-      <defs>
-        <linearGradient id="gold" x1="-1" y1="0" x2="0" y2="0" gradientUnits="objectBoundingBox">
-          <stop offset="0" stop-color="#7a5a1e"/>
-          <stop offset=".3" stop-color="#e9c66b"/>
-          <stop offset=".5" stop-color="#fff3c4"/>
-          <stop offset=".7" stop-color="#e9c66b"/>
-          <stop offset="1" stop-color="#7a5a1e"/>
-          <animate attributeName="x1" values="-1;1;1" keyTimes="0;.45;1" dur="6s" begin="3.4s" repeatCount="indefinite"/>
-          <animate attributeName="x2" values="0;2;2" keyTimes="0;.45;1" dur="6s" begin="3.4s" repeatCount="indefinite"/>
-        </linearGradient>
-      </defs>
-      <text class="solid" x="310" y="190" text-anchor="middle">WIP</text>
-      <text class="line" x="310" y="190" text-anchor="middle">WIP</text>
-    </svg>
-    <div class="rule" aria-hidden="true"></div>
-    <p class="tag">for the work in progress man</p>
+  <div class="meta">
+    <span>Coming soon</span>
+    <a href="mailto:hello@workinprogress.skin">hello@workinprogress.skin</a>
   </div>
+  <div class="block"><p>Skincare</p></div>
+  <h1 aria-label="WIP"><span>W</span><span>I</span><span>P</span></h1>
 </main>
-<footer class="contact"><a href="mailto:hello@workinprogress.skin">hello@workinprogress.skin</a></footer>
 </body>
 </html>
