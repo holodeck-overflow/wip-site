@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WIP</title>
+</head>
+<body>
+<noscript>This page needs JavaScript.</noscript>
+<script>
+  /* The site itself is in site.bin, encrypted. The coming soon page leaves the key here once the password is right */
+  (async () => {
+    try {
+      const raw = Uint8Array.from(atob(sessionStorage['site-key']), (c) => c.charCodeAt(0));
+      const file = await (await fetch('site.bin', { cache: 'no-cache' })).arrayBuffer();
+      const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      const packed = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: file.slice(16, 28) }, key, file.slice(28));
+      const page = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      document.open();
+      document.write(page);
+      document.close();
+    } catch {
+      location.replace('/');
+    }
+  })();
+</script>
+</body>
+</html>
