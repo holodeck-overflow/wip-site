@@ -21,6 +21,11 @@ path { fill-rule: evenodd; }
 
 #page { position: fixed; inset: var(--bar, 0) 0 0; overflow: hidden; background: var(--table); }
 #page::before { content: ''; position: absolute; inset: 0; background: var(--grain); }
+#sides { position: absolute; inset: 0; z-index: -1; will-change: transform; pointer-events: none; color: color-mix(in oklab, var(--table) 55%, #fff); }
+#sides > svg { overflow: hidden; } #sides g[stroke] { stroke-opacity: 0.62; }
+#sides .s0 { fill: color-mix(in oklab, var(--table) 66%, #0b0d18); } #sides .s1 { fill: color-mix(in oklab, var(--table) 54%, #0b0d18); } #sides .s2 { fill: color-mix(in oklab, var(--table) 43%, #0b0d18); }
+#sides .back { fill: color-mix(in oklab, var(--table) 74%, #0b0d18); }
+#sides.trace [class] { fill-opacity: 0.86; }
 #sheet { position: absolute; transform-origin: 0 0; color: var(--k); }
 #sheet > * { position: absolute; }
 .full { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -42,7 +47,7 @@ path { fill-rule: evenodd; }
 </style>
 </head>
 <body>
-<main id="page"><div id="sheet"></div></main>
+<main id="page"><div id="sides"></div><div id="sheet"></div></main>
 <noscript><h1>Coming soon</h1><p>Skincare for the work in progress man and woman</p><p><a href="mailto:hello@workinprogress.skin">hello@workinprogress.skin</a></p></noscript>
 <script>
 {
@@ -98,6 +103,105 @@ path { fill-rule: evenodd; }
     ? `<div style="color:var(--ink)">${logo(p.x, m.h - 88, 116, 'var(--ink)')}${line(p.x + 160, m.h - 72, 24, `Skincare ${tagline()}`)}${line(0, m.h - 72, 24, MAIL, `left:auto;right:${m.w - p.x - p.w}px`)}</div>`
     : `<div style="color:var(--ink)">${logo(p.x, m.h - 77, 100, 'var(--ink)')}${three(p.x + 118, m.h - 81)}</div>`;
   const CHOICES = [['Design', ART.designs.length], ['Colours', COLOURS.length]];
+
+  /* ---- Unfinished blueprints on the table, left and right of the print ----
+     A sheet: side (-1 left, 1 right), how far its middle lies outside the print, its height on the table,
+     width, height, turn, drawing, shade (0 light to 2 dark), and for creased ones the corner that is turned over */
+  const SIDES = [
+    // Loose sheets, fanned out
+    [
+      [-1, 1000, 420, 620, 900, -5, 'letter3', 1], [-1, 372, 400, 660, 980, 3, 'letter6', 2], [-1, 650, 560, 430, 560, 9, 'rings', 1], [-1, 560, 80, 480, 380, -7, 'letter4', 0], [-1, 335, 690, 420, 460, -11, 'letter1', 0], [-1, 270, 200, 400, 480, 7, 'tube', 1], [-1, 110, 430, 280, 380, -5, 'rings', 0], [-1, 70, 70, 280, 220, 9, 'logo', 1], [-1, 217, 756, 330, 250, 51, 'letter2', 0],
+      [1, 1000, 400, 620, 900, 6, 'letter0', 1], [1, 376, 420, 660, 980, -3, 'letter7', 2], [1, 650, 250, 440, 560, -8, 'logo', 0], [1, 570, 720, 480, 400, 6, 'letter5', 1], [1, 330, 90, 430, 420, 10, 'letter2', 1], [1, 300, 600, 390, 500, -6, 'tube', 0], [1, 120, 330, 290, 380, 5, 'letter0', 1], [1, 178, 790, 270, 230, -9, 'rings', 1],
+    ],
+    // Unfolded again: creases, and a corner turned over
+    [
+      [-1, 980, 440, 640, 880, 5, 'rings', 1, 'tl'], [-1, 384, 420, 660, 980, -4, 'letter6', 2], [-1, 660, 420, 420, 660, 7, 'letter3', 1, 'tl'], [-1, 340, 110, 560, 360, -12, 'rings', 0, 'bl'], [-1, 345, 670, 520, 360, 8, 'letter1', 0, 'tl'], [-1, 120, 380, 290, 480, 6, 'tube', 1, 'tl'],
+      [1, 980, 420, 640, 880, -6, 'letter2', 1, 'tr'], [1, 384, 400, 660, 980, 4, 'letter4', 2], [1, 660, 400, 420, 700, -7, 'tube', 1, 'tr'], [1, 372, 690, 540, 340, -8, 'logo', 0, 'tr'], [1, 340, 140, 560, 370, 11, 'letter5', 0, 'br'], [1, 125, 430, 290, 460, -5, 'rings', 1, 'tr'],
+    ],
+    // Two or three big drafts a side
+    [
+      [-1, 1010, 420, 660, 940, -4, 'letter0', 1], [-1, 330, 160, 760, 700, -7, 'letter2', 2], [-1, 400, 660, 720, 640, 5, 'tube', 1],
+      [1, 1010, 400, 660, 940, 5, 'logo', 1], [1, 420, 690, 740, 700, -5, 'letter5', 2], [1, 330, 170, 720, 640, 8, 'rings', 1],
+    ],
+    // See-through tracing paper
+    [
+      [-1, 960, 420, 620, 860, 5, 'letter3', 1], [-1, 385, 420, 640, 960, -4, 'letter6', 0], [-1, 600, 260, 480, 600, 12, 'tube', 0], [-1, 400, 680, 520, 420, -7, 'letter0', 1], [-1, 230, 330, 420, 500, -5, 'rings', 1], [-1, 130, 110, 360, 330, 9, 'letter2', 0], [-1, 222, 640, 330, 400, 6, 'tube', 0],
+      [1, 960, 400, 620, 860, -5, 'rings', 1], [1, 385, 400, 640, 960, 4, 'letter7', 0], [1, 600, 600, 480, 580, -10, 'letter1', 1], [1, 430, 160, 520, 440, 8, 'logo', 0], [1, 262, 440, 420, 480, 6, 'tube', 1], [1, 130, 180, 350, 380, -8, 'letter4', 0], [1, 215, 690, 320, 330, -4, 'rings', 1],
+    ],
+  ];
+  const f1 = (n) => n.toFixed(1);
+  /** A drawing that someone left halfway: one part in solid lines, one part filled in, the rest only dashed */
+  function draft(kind, w, h, id) {
+    const thin = (d, extra = '') => `<path d="${d}" ${extra}/>`;
+    const cut = w * 0.56;
+    const halves = (shape, box) => {
+      const [x0, y0, x1, y1] = box;
+      const line = `M${f1(cut)} 0L${f1(cut - w * 0.07)} ${f1(h * 0.4)}L${f1(cut + w * 0.05)} ${f1(h * 0.62)}L${f1(cut - w * 0.03)} ${h}`;
+      return `<clipPath id="${id}a"><path d="${line}H0V0Z"/></clipPath><clipPath id="${id}b"><path d="${line}H${w}V0Z"/></clipPath><clipPath id="${id}c"><path d="M0 ${f1(h * 0.46)}L${f1(cut * 0.8)} ${f1(h * 0.53)}L${f1(cut * 0.72)} ${h}H0Z"/></clipPath>
+        <g clip-path="url(#${id}c)"><g fill="currentColor" fill-opacity="0.22" stroke="none">${shape}</g></g><g clip-path="url(#${id}a)" stroke-width="2.4">${shape}</g><g clip-path="url(#${id}b)" stroke-dasharray="9 7">${shape}</g>
+        ${thin(`M${f1(x0)} ${f1(y0 - 34)}V${f1(y1 + 24)}M${f1(x1)} ${f1(y0 - 34)}V${f1(y1 + 24)}M${f1(x0 - 34)} ${f1(y0)}H${f1(x1 + 24)}M${f1(x0 - 34)} ${f1(y1)}H${f1(x1 + 24)}`, 'stroke-opacity="0.6"')}
+        ${thin(`M${f1(x0)} ${f1(y0 - 24)}H${f1(x1)}M${f1(x0 - 5)} ${f1(y0 - 19)}l10 -10M${f1(x1 - 5)} ${f1(y0 - 19)}l10 -10M${f1(x0 - 24)} ${f1(y0)}V${f1(y1)}M${f1(x0 - 29)} ${f1(y0 + 5)}l10 -10M${f1(x0 - 29)} ${f1(y1 + 5)}l10 -10`)}`;
+    };
+    const fit = (box, room = 0.62) => { const [x0, y0, x1, y1] = box; const k = Math.min((w * room) / (x1 - x0), (h * room) / (y1 - y0)); const [bw, bh] = [(x1 - x0) * k, (y1 - y0) * k]; const [x, y] = [(w - bw) / 2 + 8, (h - bh) / 2 + 8]; return { at: `translate(${f1(x - x0 * k)} ${f1(y - y0 * k)}) scale(${k.toFixed(3)})`, box: [x, y, x + bw, y + bh] }; };
+    if (kind === 'rings') {
+      const r = Math.min(w, h) * 0.38;
+      const [x, y] = [w * 0.52, h * 0.5];
+      const arc = (q, from, to) => { const p = (a) => `${f1(x + q * Math.cos(a))} ${f1(y + q * Math.sin(a))}`; return `M${p(from)}A${f1(q)} ${f1(q)} 0 ${to - from > Math.PI ? 1 : 0} 1 ${p(to)}`; };
+      const slices = [0, 1, 2, 3].map((n) => `${arc(r, n * 0.5 + 2.4, n * 0.5 + 2.65)}L${f1(x + r * 0.62 * Math.cos(n * 0.5 + 2.65))} ${f1(y + r * 0.62 * Math.sin(n * 0.5 + 2.65))}A${f1(r * 0.62)} ${f1(r * 0.62)} 0 0 0 ${f1(x + r * 0.62 * Math.cos(n * 0.5 + 2.4))} ${f1(y + r * 0.62 * Math.sin(n * 0.5 + 2.4))}Z`).join('');
+      return `<path d="${slices}" fill="currentColor" fill-opacity="0.22" stroke="none"/>${thin(arc(r, 1.9, 5.6) + arc(r * 0.62, 2.2, 6.4) + arc(r * 0.3, 0, 4.4), 'stroke-width="2.4"')}${thin(arc(r, 5.6, 8.1) + arc(r * 0.62, 6.4, 8.4) + arc(r * 1.18, 3.4, 4.9), 'stroke-dasharray="9 7"')}
+        ${thin(`M${f1(x - r * 1.25)} ${f1(y)}H${f1(x + r * 1.25)}M${f1(x)} ${f1(y - r * 1.25)}V${f1(y + r * 1.25)}`, 'stroke-dasharray="22 6 4 6"')}${thin(`M${f1(x)} ${f1(y)}L${f1(x + r * Math.cos(3.9))} ${f1(y + r * Math.sin(3.9))}M${f1(x)} ${f1(y)}L${f1(x + r * 1.18 * Math.cos(4.9))} ${f1(y + r * 1.18 * Math.sin(4.9))}`)}`;
+    }
+    if (kind === 'tube') {
+      const { at, box } = fit([0, 0, 200, 500], 0.72);
+      const x = (box[0] + box[2]) / 2;
+      return halves(`<path vector-effect="non-scaling-stroke" transform="${at}" d="${ART.logo.big[0]}"/>`, box) + thin(`M${f1(x)} ${f1(box[1] - 40)}V${f1(box[3] + 30)}`, 'stroke-dasharray="22 6 4 6"');
+    }
+    if (kind === 'logo') {
+      const { at, box } = fit([0, 136, 1225, 816], 0.74);
+      return halves(`<g transform="${at}">${['w0', 'w1', 'w2', 'big'].map((n) => `<path vector-effect="non-scaling-stroke" transform="${ART.logo[n][1]}" d="${ART.logo[n][0]}"/>`).join('')}</g>`, box);
+    }
+    // One of the hand-cut letters of the first design
+    const { d } = ART.designs[0].wide.filter((l) => l.ink === 'a' || l.ink === 'b')[kind.at(-1)];
+    const n = d.match(/-?[\d.]+/g).map(Number);
+    const [xs, ys] = [0, 1].map((o) => n.filter((_, i) => i % 2 === o));
+    const { at, box } = fit([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+    return halves(`<path vector-effect="non-scaling-stroke" transform="${at}" d="${d}"/>`, box) + thin(`M${f1(box[0])} ${f1(box[3])}L${f1(box[2])} ${f1(box[1])}`, 'stroke-opacity="0.5"');
+  }
+  /** Sheets that can't be seen in this window are left out */
+  function drawSides(m, p) {
+    const n = sides;
+    const el = document.querySelector('#sides');
+    const k = m.wide ? 1 : 0.62;
+    const [ox, oy] = [(m.W - m.w) / 2, (m.H - m.h) / 2];
+    const trace = n === 3;
+    if (m.W < 480) { el.innerHTML = ''; return; }
+    const sheets = SIDES[n].map(([side, out, y, w, h, turn, kind, tone, turned], i) => {
+      const x = side < 0 ? p.x - out * k : p.x + p.w + out * k;
+      const at = `translate(${f1(ox + x)} ${f1(oy + (y / 816) * m.h)}) rotate(${turn}) scale(${k}) translate(${-w / 2} ${-h / 2})`;
+      if (Math.abs(x - m.w / 2) - (Math.hypot(w, h) / 2) * k > m.W / 2) return '';
+      let grid = '';
+      for (let a = 24; a < w; a += 24) grid += `M${a} 0V${h}`;
+      for (let b = 24; b < h; b += 24) grid += `M0 ${b}H${w}`;
+      let edge = `M0 3L${f1(w * 0.4)} 0L${w} 4L${w - 3} ${f1(h * 0.55)}L${w} ${h}L${f1(w * 0.6)} ${h - 4}L2 ${h}L4 ${f1(h * 0.45)}Z`;
+      let folds = '', flap = '';
+      if (turned) {
+        // The sheet drawn with its top left corner turned over, then mirrored to the corner it belongs to
+        const [mx, my] = [turned.includes('r'), turned.includes('b')];
+        const q = (x, y) => `${f1(mx ? w - x : x)} ${f1(my ? h - y : y)}`;
+        const [a, b] = [w * 0.2, h * 0.13 + 22];
+        edge = `M${q(a, 1)}L${q(w * 0.5, 4)}L${q(w, 0)}L${q(w - 4, h * 0.5)}L${q(w, h)}L${q(w * 0.5, h - 5)}L${q(0, h)}L${q(4, h * 0.5)}L${q(1, b)}Z`;
+        const tip = (2 * a * b) / (a * a + b * b);
+        const over = `M${q(a, 1)}L${q(tip * b * 0.94, tip * a * 0.9)}L${q(1, b)}Z`;
+        flap = `<path d="${over}" fill="#000" fill-opacity="0.28" transform="translate(4 7)"/><path class="s0 back" d="${over}"/>`;
+        // Each crease: one side catches the light, the other lies in shade
+        const crease = (x0, y0, x1, y1, up) => { const [dx, dy] = up ? [16, 0] : [0, 16]; const band = (k, ink, o) => `<path d="M${q(x0, y0)}L${q(x1, y1)}L${q(x1 + dx * k, y1 + dy * k)}L${q(x0 + dx * k, y0 + dy * k)}Z" fill="${ink}" fill-opacity="${o}" stroke="none"/>`; return `${band(-1, '#fff', 0.07)}${band(1, '#000', 0.2)}<path d="M${q(x0, y0)}L${q(x1, y1)}" stroke-width="1.6" stroke-opacity="0.7"/>`; };
+        folds = crease(w * 0.5, 0, w * 0.5, h, true) + crease(0, h * 0.5, w, h * 0.5, false) + (Math.max(w, h) > 600 ? crease(0, h * 0.25, w, h * 0.25, false) + crease(0, h * 0.75, w, h * 0.75, false) : '');
+      }
+      return `<g transform="${at}"><path d="${edge}" fill="#000" fill-opacity="${trace ? 0.1 : 0.24}" transform="rotate(${-turn}) translate(5 9) rotate(${turn})"/><path class="s${tone}" d="${edge}"/><clipPath id="sh${i}"><path d="${edge}"/></clipPath><g clip-path="url(#sh${i})" fill="none" stroke="currentColor" stroke-width="1.3"><path d="${grid}" stroke-width="1" stroke-opacity="0.22"/>${n === 2 ? `<g transform="translate(${side < 0 ? w * 0.4 : 0} ${y < 400 ? h * 0.3 : 0})">${draft(kind, w * 0.6, h * 0.7, `d${i}`)}</g>` : draft(kind, w, h, `d${i}`)}${folds}</g>${flap}</g>`;
+    }).join('');
+    el.className = trace ? 'trace' : '';
+    el.innerHTML = `<svg width="100%" height="100%" aria-hidden="true"><g transform="scale(${m.scale})">${sheets}</g></svg>`;
+  }
 
   /* ---- The print ---- */
   function print(m, p, design) {
@@ -242,9 +346,21 @@ path { fill-rule: evenodd; }
   const asked = location.hash.slice(1).split('-').map((n) => n - 1);
   const chosen = asked.length === 2 && asked.every((n, i) => n >= 0 && n < CHOICES[i][1]) ? asked : next();
 
+  /** All the sides come up once, in a new order, before any comes up again, and never the same twice in a row */
+  function nextSides() {
+    let bag = [];
+    let last = -1;
+    try { ({ bag, last } = JSON.parse(localStorage['soon-sides'])); } catch {}
+    if (!Array.isArray(bag) || !bag.length || bag.some((n) => !(n < SIDES.length))) do bag = SIDES.map((_, n) => [Math.random(), n]).sort(([a], [b]) => a - b).map(([, n]) => n); while (bag[0] === last);
+    const n = bag.shift();
+    try { localStorage['soon-sides'] = JSON.stringify({ bag, last: n }); } catch {}
+    return n;
+  }
+  let sides = nextSides();
   /** Another mix, as after a refresh */
   function shuffle() {
     chosen.splice(0, 2, ...next());
+    sides = nextSides();
     show();
   }
 
@@ -267,6 +383,7 @@ path { fill-rule: evenodd; }
     const p = m.wide ? { x: 66, y: 46, w: 1095, h: 642, in: 26 } : { x: 16, y: 24, w: 358, h: m.h - 132, in: 0 };
     const [x, y] = [(m.W - m.w) / 2, (m.H - m.h) / 2];
     Object.assign(sheet.style, { width: `${m.w}px`, height: `${m.h}px`, transform: `scale(${m.scale}) translate(${x}px, ${y}px)` });
+    drawSides(m, p);
     const box = `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px`;
     // On tall sheets the last of the roll lies at the foot, so the design ends above it
     const place = m.wide ? p : { ...p, h: p.h - 16 };
