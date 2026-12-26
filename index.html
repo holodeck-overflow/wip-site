@@ -31,10 +31,11 @@ path { fill-rule: evenodd; }
 .full { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage { inset: 0; pointer-events: none; }
 .stage > * { position: absolute; }
-.plan { overflow: hidden; background: var(--paper); pointer-events: auto; }
+.plan { background: var(--paper); pointer-events: auto; }
 .plan .grain { position: absolute; inset: 0; background: var(--grain); pointer-events: none; }
 .inks { isolation: isolate; }
 .over { mix-blend-mode: var(--blend); }
+.plan .more { position: absolute; background: var(--grain), repeating-linear-gradient(transparent 0 calc(var(--cell) - 1px), color-mix(in srgb, var(--grid) 22%, transparent) 0 var(--cell)), repeating-linear-gradient(90deg, transparent 0 calc(var(--cell) - 1px), color-mix(in srgb, var(--grid) 22%, transparent) 0 var(--cell)), var(--paper); }
 .back { fill: var(--back); }
 .text { position: absolute; white-space: nowrap; }
 .text p { position: absolute; }
@@ -131,8 +132,8 @@ path { fill-rule: evenodd; }
     ],
     // Unfolded again: creases, and a corner turned over
     [
-      [-1, 980, 440, 640, 880, 5, 'rings', 1, 'tl'], [-1, 384, 420, 660, 980, -4, 'letter6', 2], [-1, 660, 420, 420, 660, 7, 'letter3', 1, 'tl'], [-1, 340, 110, 560, 360, -12, 'rings', 0, 'bl'], [-1, 345, 670, 520, 360, 8, 'letter1', 0, 'tl'], [-1, 120, 380, 290, 480, 6, 'tube', 1, 'tl'],
-      [1, 980, 420, 640, 880, -6, 'letter2', 1, 'tr'], [1, 384, 400, 660, 980, 4, 'letter4', 2], [1, 660, 400, 420, 700, -7, 'tube', 1, 'tr'], [1, 372, 690, 540, 340, -8, 'logo', 0, 'tr'], [1, 340, 140, 560, 370, 11, 'letter5', 0, 'br'], [1, 125, 430, 290, 460, -5, 'rings', 1, 'tr'],
+      [-1, 980, 440, 640, 880, 5, 'rings', 1, 'tl'], [-1, 384, 420, 660, 980, -4, 'letter6', 2], [-1, 660, 420, 420, 660, 7, 'letter3', 1, 'tl'], [-1, 340, 110, 560, 360, -12, 'rings', 0, 'bl'], [-1, 345, 670, 520, 360, 8, 'letter1', 0, 'tl'], [-1, 120, 380, 290, 480, 6, 'tube', 1, 'tl'], [-1, 183, -23, 330, 250, -42, 'letter4', 0, 'bl'],
+      [1, 980, 420, 640, 880, -6, 'letter2', 1, 'tr'], [1, 384, 400, 660, 980, 4, 'letter4', 2], [1, 660, 400, 420, 700, -7, 'tube', 1, 'tr'], [1, 372, 690, 540, 340, -8, 'logo', 0, 'tr'], [1, 340, 140, 560, 370, 11, 'letter5', 0, 'br'], [1, 125, 430, 290, 460, -5, 'rings', 1, 'tr'], [1, 136, 2, 330, 250, 49, 'letter1', 0, 'br'],
     ],
     // Two or three big drafts a side
     [
@@ -250,6 +251,9 @@ path { fill-rule: evenodd; }
 
   /* ---- The roll and the curled corners, drawn along the way it unrolls.
      u runs from the loose end to the rolled one, v runs across ---- */
+  /** 1 when the far end of the roll has run out further, -1 when the near one has. It changes every time a sheet opens */
+  let askew = -1;
+  try { askew = Number(localStorage['soon-askew']) || -1; } catch {}
   function roller(m, p, cell, id = '') {
     const flat = m.wide ? p.w : p.h;
     const V = m.wide ? p.h : p.w;
@@ -277,55 +281,78 @@ path { fill-rule: evenodd; }
       return { A, B, mid, d: `M${P(A)}Q${P(sa)} ${P(tip)}Q${P(sb)} ${P(B)}Q${P(mid)} ${P(A)}Z`, from: mid, to: tip, n, deep, P };
     };
     /** What can be seen of the sheet, as a path on the page */
-    const visible = (u, tilt, c, W = V) => {
+    const visible = (u, tilt, c) => {
       const [c0, c1] = c;
-      const slope = (v) => u + Math.tan((tilt * Math.PI) / 180) * (v - W / 2);
+      const slope = (v) => u + Math.tan((tilt * Math.PI) / 180) * (v - V / 2);
       const pts = [c0.A];
       pts.push([slope(0), 0], [slope(V), V], c1.A);
       const bend = (from, to, q) => Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [0, 1].map((k) => (1 - t) ** 2 * from[k] + 2 * t * (1 - t) * q[k] + t * t * to[k]); });
       pts.push(...bend(c1.A, c1.B, c1.mid), ...bend(c0.B, c0.A, c0.mid));
       return pts.map(([a, v]) => (m.wide ? [p.w - a, v] : [v, a])).map(([x, y]) => `${f(x)}px ${f(y)}px`).join(',');
     };
+    // The paper winds loosely round an open middle. Once it has run out, little more than one turn is left
+    const core = thin * 0.62;
+    const sway = (v, seed) => Math.sin(v / 41 + seed) + 0.6 * Math.sin(v / 17 + seed * 2.3) + 0.35 * Math.sin(v / 7.3 + seed * 5);
+    const wide = m.wide;
+    /** The coil at an end, seen a little from above */
     const spiral = (u, r, turn) => {
       const steps = 90;
-      const turns = 2 + r / (m.wide ? 15 : 10);
+      const turns = 1.35 + (r - thin) / (wide ? 10 : 6);
       let d = '';
-      for (let i = 0; i <= steps; i++) { const t = i / steps; const q = r * (0.97 - 0.62 * t); const a = turn + t * turns * 2 * Math.PI; d += `${i ? 'L' : 'M'}${f(u + q * Math.cos(a))} ${f(q * 0.27 * Math.sin(a))}`; }
+      for (let i = 0; i <= steps; i++) { const t = i / steps; const q = r * 0.98 + (core - r * 0.98) * t; const a = turn + t * turns * 2 * Math.PI; d += `${i ? 'L' : 'M'}${f(u + q * Math.cos(a))} ${f(q * 0.27 * Math.sin(a))}`; }
       return d;
+    };
+    /** The outline of a roll that is r0 thick at one end and r1 at the other, with sides that wander a little */
+    const outline = (u, r0, r1, amp, step) => {
+      const n = Math.ceil(V / step);
+      const side = (s, seed) => Array.from({ length: n + 1 }, (_, i) => { const v = (i / n) * V; const soft = Math.min(1, v / 14, (V - v) / 14); return [u + s * (r0 + ((r1 - r0) * v) / V) + soft * amp * sway(v, seed), v]; });
+      const L = (pts) => pts.map(([a, v]) => `L${f(a)} ${f(v)}`).join('');
+      const [in_, out] = [side(-1, 2), side(1, 5)];
+      return { d: `M${f(u - r0)} 0A${f(r0)} ${f(r0 * 0.27)} 0 0 1 ${f(u + r0)} 0${L(out)}A${f(r1)} ${f(r1 * 0.27)} 0 0 1 ${f(u - r1)} ${V}${L(in_.reverse())}Z`, inner: `M${L(in_.reverse()).slice(1)}` };
+    };
+    const ring = (u, v, r, attrs) => `<ellipse cx="${f(u)}" cy="${f(v)}" rx="${f(r)}" ry="${f(r * 0.27)}" ${attrs}/>`;
+    const rim = (d, w, o) => `<path d="${d}" fill="none" style="stroke:var(--turns)" stroke-opacity="${o}" stroke-width="${wide ? w : w * 0.75}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    /** The roll, drawn upright at u, r thick: thinner at the end that has run out further, with the inside turns sticking out */
+    const loose = (u, r, turn, lines) => {
+      const [r0, r1] = askew > 0 ? [r * 1.04, r * 0.8] : [r * 0.84, r * 1.02];
+      const { d, inner } = outline(u, r0, r1, wide ? 0.9 : 0.5, wide ? 9 : 7);
+      const [q, up] = [r * 0.8, wide ? 6 : 3.5];
+      return { d, shape: `${ring(u, 0, r0, 'style="fill:var(--back)"')}${ring(u, 0, r0, 'fill="#000" fill-opacity="0.24"')}${rim(`M${f(u - r0)} 0A${f(r0)} ${f(r0 * 0.27)} 0 0 1 ${f(u + r0)} 0`, 1.2, 0.4)}<path class="back" d="M${f(u - q + 2)} ${-up}A${f(q)} ${f(q * 0.27)} 0 0 1 ${f(u + q + 2)} ${-up}V8H${f(u - q + 2)}Z"/><path d="M${f(u - q + 2)} ${-up}A${f(q)} ${f(q * 0.27)} 0 0 1 ${f(u + q + 2)} ${-up}V8H${f(u - q + 2)}Z" fill="#000" fill-opacity="0.13"/>
+          ${ring(u + 2, -up, q, 'style="fill:var(--back)"')}${ring(u + 2, -up, q * 0.93, 'fill="#000" fill-opacity="0.13"')}${rim(spiral(u + 2, q, turn), 1.1, 0.42)}
+          <path class="back" d="M${f(u - r1 * 0.6)} ${V - 6}V${V + (wide ? 5 : 3)}A${f(r1 * 0.62)} ${f(r1 * 0.17)} 0 0 0 ${f(u + r1 * 0.64)} ${V + (wide ? 5 : 3)}V${V - 6}Z"/><path d="M${f(u - r1 * 0.6)} ${V - 6}V${V + (wide ? 5 : 3)}A${f(r1 * 0.62)} ${f(r1 * 0.17)} 0 0 0 ${f(u + r1 * 0.64)} ${V + (wide ? 5 : 3)}V${V - 6}Z" fill="#000" fill-opacity="0.26"/>
+          <path class="back" d="M${f(u - r0)} 0A${f(r0)} ${f(r0 * 0.27)} 0 0 0 ${f(u + r0)} 0${d.slice(d.indexOf('L'))}"/><g clip-path="url(#body${id})">${lines}</g>
+          <path d="M${f(u - r0)} 0A${f(r0)} ${f(r0 * 0.27)} 0 0 0 ${f(u + r0)} 0${d.slice(d.indexOf('L'))}" fill="url(#round${id})"/>
+          ${rim(`M${f(u - r0)} 0A${f(r0)} ${f(r0 * 0.27)} 0 0 0 ${f(u + r0)} 0`, 1.2, 0.35)}${rim(inner, 0.8, 0.22)}`,
+        stops: [[0, '#000', 0.3], [0.14, '#000', 0.12], [0.34, '#000', 0], [0.55, '#fff', 0.14], [0.78, '#000', 0.02], [1, '#000', 0.2]] };
+    };
+    const coil = ({ u, r, turn, tilt, lift }) => {
+      const ry = r * 0.27;
+      let lines = '';
+      const gap = cell / r;
+      for (let k = Math.ceil((-Math.PI / 2 - turn) / gap); k * gap + turn < Math.PI / 2; k++) {
+        const at = k * gap + turn;
+        lines += `M${f(u + r * Math.sin(at))} ${f(ry * Math.cos(at))}V${f(V + ry * Math.cos(at))}`;
+      }
+      for (let v = cell; v < V; v += cell) lines += `M${f(u - r)} ${f(v)}A${f(r)} ${f(ry)} 0 0 0 ${f(u + r)} ${f(v)}`;
+      const { d, shape, stops } = loose(u, r, turn, `<path d="${lines}" fill="none" style="stroke:var(--grid)" stroke-opacity="0.1"/>`);
+      const lifted = lift * (wide ? 46 : 28);
+      return `<g transform="rotate(${f(-tilt)} ${f(u)} ${V / 2}) translate(0 ${V / 2}) scale(1 ${(1 / Math.cos((tilt * Math.PI) / 180)).toFixed(4)}) translate(0 ${-V / 2})">
+            <defs><clipPath id="body${id}"><path d="${d}"/></clipPath><linearGradient id="round${id}" gradientUnits="userSpaceOnUse" x1="${f(u - r)}" y1="0" x2="${f(u + r)}" y2="0">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>
+            <linearGradient id="behind${id}" gradientUnits="userSpaceOnUse" x1="${f(u - r * 2.4)}" y1="0" x2="${f(u - r * 0.6)}" y2="0"><stop offset="0" stop-opacity="0"/><stop offset="0.6" stop-opacity="0.1"/><stop offset="1" stop-opacity="0.32"/></linearGradient></defs>
+            <path d="${d}" fill="#000" fill-opacity="${f(0.34 - lift * 0.16)}" filter="url(#soft${id})" transform="translate(${f((wide ? -7 : 5) + r * 0.22 - lifted * 0.4)} ${f((wide ? 9 : 5) + lifted)})"/><path fill="url(#behind${id})" d="M${f(u - r * 2.4)} 2H${f(u)}V${V - 2}H${f(u - r * 2.4)}Z"/>
+            ${shape}<path d="${d}" fill="url(#speck)" opacity="0.7"/>
+          </g>`;
     };
     return { flat, V, start, rest, radius, curls, corner, visible,
       draw({ u, turn, tilt, lift, curl }) {
         const r = radius(u);
-        const [ry, over] = [r * 0.27, m.wide ? 3 : 2];
         const c = curls.map((k, i) => corner(k, curl[i]));
-        const body = `M${f(u - r)} 0A${f(r)} ${f(ry)} 0 0 1 ${f(u + r)} 0V${V}A${f(r)} ${f(ry)} 0 0 1 ${f(u - r)} ${V}Z`;
-        let lines = '';
-        const gap = cell / r;
-        for (let k = Math.ceil((-Math.PI / 2 - turn) / gap); k * gap + turn < Math.PI / 2; k++) {
-          const at = k * gap + turn;
-          const x = u + r * Math.sin(at);
-          const drop = ry * Math.cos(at);
-          lines += `M${f(x)} ${f(drop)}V${f(V + drop)}`;
-        }
-        for (let v = cell; v < V; v += cell) lines += `M${f(u - r)} ${f(v)}A${f(r)} ${f(ry)} 0 0 0 ${f(u + r)} ${f(v)}`;
         const flaps = c.map((k, i) => `<linearGradient id="flap${i}${id}" gradientUnits="userSpaceOnUse" x1="${f(k.from[0])}" y1="${f(k.from[1])}" x2="${f(k.to[0])}" y2="${f(k.to[1])}"><stop offset="0" stop-color="#000" stop-opacity="0.34"/><stop offset="0.22" stop-color="#000" stop-opacity="0.05"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.75" stop-color="#000" stop-opacity="0.04"/><stop offset="1" stop-color="#000" stop-opacity="0.16"/></linearGradient>`).join('');
-        const lifted = lift * (m.wide ? 46 : 28);
-        return `<defs>${flaps}<linearGradient id="round${id}" gradientUnits="userSpaceOnUse" x1="${f(u - r)}" y1="0" x2="${f(u + r)}" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0.5"/><stop offset="0.16" stop-color="#000" stop-opacity="0.2"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.1"/><stop offset="0.62" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.8" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#000" stop-opacity="0.32"/></linearGradient>
-          <linearGradient id="behind${id}" gradientUnits="userSpaceOnUse" x1="${f(u - r * 2.5)}" y1="0" x2="${f(u - r * 0.6)}" y2="0"><stop offset="0" stop-opacity="0"/><stop offset="0.6" stop-opacity="0.13"/><stop offset="1" stop-opacity="0.42"/></linearGradient>
-          <filter id="soft${id}" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="${m.wide ? 9 : 5}"/></filter><filter id="soft2${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${m.wide ? 6 : 3.5}"/></filter><clipPath id="body${id}"><path d="${body}"/></clipPath><clipPath id="onsheet${id}"><path d="M0 0H${f(u)}V${V}H0Z"/></clipPath></defs>
+        return `<defs>${flaps}
+          <filter id="soft${id}" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="${m.wide ? 9 : 5}"/></filter><filter id="soft2${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${m.wide ? 6 : 3.5}"/></filter><clipPath id="onsheet${id}"><path d="M0 0H${f(u)}V${V}H0Z"/></clipPath></defs>
         <g transform="${matrix}">
           ${c.map((k, i) => curl[i] < 0.01 ? '' : `<g clip-path="url(#onsheet${id})"><path d="${k.d}" fill="#000" fill-opacity="0.3" filter="url(#soft2${id})" transform="translate(${f(k.n[0] * k.deep * 0.12)} ${f(k.n[1] * k.deep * 0.12)})"/></g><path class="back" d="${k.d}"/><path d="${k.d}" fill="url(#flap${i}${id})"/><path d="${k.d}" fill="url(#speck)"/>`).join('')}
-          <g transform="rotate(${f(-tilt)} ${f(u)} ${V / 2})">
-            <path d="${body}" fill="#000" fill-opacity="${f(0.36 - lift * 0.16)}" filter="url(#soft${id})" transform="translate(${f((m.wide ? -7 : 5) * 1 + r * 0.22 - lifted * 0.4)} ${f((m.wide ? 9 : 5) + lifted)})"/>
-            <path clip-path="url(#onsheet${id})" fill="url(#behind${id})" d="M${f(u - r * 2.5)} 0H${f(u)}V${V}H${f(u - r * 2.5)}Z"/>
-            <path class="back" d="${body}"/>
-            <g clip-path="url(#body${id})"><path d="${lines}" fill="none" style="stroke:var(--grid)" stroke-opacity="0.13"/></g>
-            <path d="${body}" fill="url(#round${id})"/><path d="${body}" fill="url(#speck)"/>
-            <ellipse cx="${f(u)}" cy="0" rx="${f(r)}" ry="${f(ry)}" style="fill:var(--back)"/><ellipse cx="${f(u)}" cy="0" rx="${f(r)}" ry="${f(ry)}" fill="#000" fill-opacity="0.12"/>
-            <path d="${spiral(u, r, turn)}" fill="none" style="stroke:var(--edge)" stroke-opacity="0.75" stroke-width="${m.wide ? 1.3 : 1}"/>
-            <ellipse cx="${f(u)}" cy="${f(over * 0.2)}" rx="${f(r * 0.34)}" ry="${f(ry * 0.34)}" style="fill:var(--edge)"/>
-            <path d="M${f(u - r)} ${V}A${f(r)} ${f(ry)} 0 0 0 ${f(u + r)} ${V}" fill="none" style="stroke:var(--edge)" stroke-opacity="0.35"/>
-          </g>
+          ${coil({ u, r, turn, tilt, lift })}
         </g>`;
       } };
   }
@@ -381,6 +408,7 @@ path { fill-rule: evenodd; }
   }
 
   function show(moving = true) {
+    if (moving) { askew = -askew; try { localStorage['soon-askew'] = askew; } catch {} }
     const mine = ++round;
     const m = measure();
     const i = m.wide ? 0 : 1;
@@ -390,6 +418,7 @@ path { fill-rule: evenodd; }
     const light = colours.k === '#fafaf9';
     root.setProperty('--on', light ? colours.dark : colours.paper);
     root.setProperty('--blend', light ? 'screen' : 'multiply');
+    root.setProperty('--turns', light ? '#fff' : colours.k);
     root.setProperty('--edge', light ? '#0b0d18' : colours.k);
     root.setProperty('--back', { '#2340d6': '#dfe4fb', '#17181c': '#3a3d46', '#101a4a': '#cfd6f5' }[colours.paper] ?? `color-mix(in srgb, ${colours.paper} 82%, #fff)`);
     // Text on the table is black on light tables and white on dark ones
@@ -404,8 +433,8 @@ path { fill-rule: evenodd; }
     // On tall sheets the last of the roll lies at the foot, so the design ends above it
     const place = m.wide ? p : { ...p, h: p.h - 16 };
     sheet.innerHTML = `<h1 style="opacity:0;pointer-events:none">Coming soon</h1><div class="stage">
-      <div class="shade" style="${box};background:#0000003d;transform:translate(${m.wide ? '7px,10px' : '4px,6px'})"></div>
-      <div class="plan" style="${box}">${print(m, place, chosen[0])}<div class="grain"></div></div>
+      <div class="shade" style="${box};background:#0000003d;box-shadow:${m.wide ? '-60px 0' : '0 40px'} #0000003d;transform:translate(${m.wide ? '7px,10px' : '4px,6px'})"></div>
+      <div class="plan" style="${box}">${print(m, place, chosen[0])}<div class="grain"></div><div class="more" style="${m.wide ? `right:100%;width:90px;top:0;height:100%` : `top:100%;height:60px;left:0;width:100%`};--cell:${m.wide ? 24.16 : 23.08}px"></div></div>
       <svg class="full" aria-hidden="true"><defs><pattern id="speck" width="160" height="160" patternUnits="userSpaceOnUse"><image width="160" height="160"/></pattern></defs></svg>
       <svg class="full roll" aria-hidden="true"></svg></div>
       <div class="text" style="inset:0;pointer-events:none"><div class="late full" style="pointer-events:none">${smallText(m, p)}</div></div><button id="again" aria-label="Show another design"></button><button id="enter" aria-label="Open the main site"></button>`;
@@ -421,7 +450,8 @@ path { fill-rule: evenodd; }
       plan.style.clipPath = clip;
       shade.style.clipPath = clip;
     };
-    const end = { u: roll.rest, turn: 0, tilt: 0.35, lift: 0, curl: [1, 1] };
+    // One end has run out further than the other, so the roll lies a little askew
+    const end = { u: roll.rest + (m.wide ? 4 : 1), turn: 0, tilt: 1.8 * askew, lift: 0, curl: [1, 1] };
     const wideRoll = m.wide ? 60 : 44;
     again.style.cssText = m.wide ? `left:${p.x - 24}px;top:${p.y - 8}px;width:${wideRoll}px;height:${p.h + 16}px` : `left:${p.x}px;top:${p.y + p.h - 26}px;width:${p.w}px;height:${wideRoll}px`;
     const door = sheet.querySelector('#enter');
@@ -469,9 +499,10 @@ path { fill-rule: evenodd; }
     if (calm.matches || !moving) { pose(end); if (!calm.matches) settle(end); return; }
 
     /* It lands, lets go, runs out, goes a little too far and rolls back */
-    const [land, hold, time] = [420, 160, 2500];
+    const [land, hold] = [420, 160];
     const [pull, swing] = [2.5, 2.35];
     const opened = (t) => 1 - Math.exp(-pull * t) * (Math.cos(swing * t) + (pull / swing) * Math.sin(swing * t));
+    const time = 2500;
     const begin = performance.now();
     let [turn, lastU] = [0, roll.start];
     const step = (now) => {
@@ -480,16 +511,15 @@ path { fill-rule: evenodd; }
       const t = Math.max(0, ms - land - hold) / 1000;
       const down = Math.min(1, ms / land);
       const lift = (1 - down) ** 2;
-      const u = roll.start + (roll.rest - roll.start) * opened(t);
+      const u = roll.start + (end.u - roll.start) * opened(t);
+      const tilt = end.tilt + (m.wide ? 2.4 : 2) * Math.exp(-t * 2.1) * Math.cos(t * 4.2);
       turn += (u - lastU) / roll.radius(u);
       lastU = u;
-      const wild = Math.exp(-t * 2.1);
-      const curl = t <= 0 ? 0 : Math.min(1, 1 - Math.exp(-t * 3.2) * Math.cos(t * 5));
+      const curl = t <= 0 ? 0 : Math.max(0, 1 - Math.exp(-t * 3.2) * Math.cos(t * 5));
       stage.style.transform = lift ? `translateY(${-lift * 70}px) scale(${1 + lift * 0.06})` : '';
       stage.style.opacity = Math.min(1, ms / 160);
-      const state = { u, turn, tilt: end.tilt + (m.wide ? 2.4 : 2) * wild * Math.cos(t * 4.2), lift, curl: [curl, curl].map((c) => Math.max(0, c)) };
       const over = t * 1000 >= time;
-      pose(over ? { ...end, u: roll.rest, turn } : state);
+      pose(over ? { ...end, turn } : { u, turn, tilt, lift, curl: [curl, curl] });
       if (over) settle({ ...end, turn }); else requestAnimationFrame(step);
     };
     step(begin);
