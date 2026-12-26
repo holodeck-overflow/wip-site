@@ -242,6 +242,12 @@ path { fill-rule: evenodd; }
   const asked = location.hash.slice(1).split('-').map((n) => n - 1);
   const chosen = asked.length === 2 && asked.every((n, i) => n >= 0 && n < CHOICES[i][1]) ? asked : next();
 
+  /** Another mix, as after a refresh */
+  function shuffle() {
+    chosen.splice(0, 2, ...next());
+    show();
+  }
+
   function show(moving = true) {
     const mine = ++round;
     const m = measure();
@@ -269,7 +275,7 @@ path { fill-rule: evenodd; }
       <div class="plan" style="${box}">${print(m, place, chosen[0])}<div class="grain"></div></div>
       <svg class="full" aria-hidden="true"><defs><pattern id="speck" width="160" height="160" patternUnits="userSpaceOnUse"><image width="160" height="160"/></pattern></defs></svg>
       <svg class="full roll" aria-hidden="true"></svg></div>
-      <div class="text" style="inset:0;pointer-events:none"><div class="late full" style="pointer-events:none">${smallText(m, p)}</div></div><button id="again" aria-label="Unroll again"></button>`;
+      <div class="text" style="inset:0;pointer-events:none"><div class="late full" style="pointer-events:none">${smallText(m, p)}</div></div><button id="again" aria-label="Show another design"></button>`;
     for (const a of sheet.querySelectorAll('a')) a.style.pointerEvents = 'auto';
     const picture = getComputedStyle(document.documentElement).getPropertyValue('--grain').trim().slice(4, -1).replaceAll('"', '');
     sheet.querySelector('#speck image').setAttribute('href', picture);
@@ -285,7 +291,7 @@ path { fill-rule: evenodd; }
     const end = { u: roll.rest, turn: 0, tilt: 0.35, lift: 0, curl: [1, 1] };
     const wideRoll = m.wide ? 60 : 44;
     again.style.cssText = m.wide ? `left:${p.x - 24}px;top:${p.y - 8}px;width:${wideRoll}px;height:${p.h + 16}px` : `left:${p.x}px;top:${p.y + p.h - 26}px;width:${p.w}px;height:${wideRoll}px`;
-    again.onclick = () => show();
+    again.onclick = () => { shuffle(); document.querySelector('#again').focus({ preventScroll: true }); };
 
     /* The closer the pointer, the flatter a loose corner lies. Once it's pressed flat
        it stays that way one time in three, otherwise it slowly curls up again */
