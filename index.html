@@ -32,33 +32,8 @@ footer{bottom:30px;gap:40px;align-items:end;text-shadow:0 0 3px #0007,0 1px 18px
 @media(max-height:480px){header{top:14px}#door{width:64px}footer{bottom:12px;flex-direction:row;align-items:end}#say{min-height:0;justify-content:end}#say h1{font-size:30px;margin-bottom:6px}#say p{font-size:16px;margin-bottom:8px}#levels{grid-template-columns:auto;text-align:right}#levels button{text-align:right}}
 #top{position:fixed;top:26px;right:32px;z-index:20;display:flex;align-items:center;gap:0 28px;font-size:16px}
 #top a,#top button{min-height:44px;display:flex;align-items:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-shadow:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;cursor:pointer}
-.view{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;background:#fff;color:#111;letter-spacing:inherit}.view[open]{display:grid;place-items:center}.view::backdrop{background:#fff}
-.shut{position:absolute;top:14px;right:32px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:17px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;cursor:pointer}
-@media(max-width:760px){#top{top:26px;right:16px;font-size:15px;flex-direction:column;align-items:flex-end}.shut{top:6px;right:16px}.view{padding:16px}}
+@media(max-width:760px){#top{top:26px;right:16px;font-size:15px;flex-direction:column;align-items:flex-end}}
 #say{min-height:0!important}#say p{font-family:var(--f),Georgia,serif;font-size:calc(18px*var(--z,1))!important;letter-spacing:var(--ls)}#say p{margin:0 0 16px!important}#top{text-shadow:0 0 3px #0007,0 1px 18px #000d}
-#more{position:fixed;inset:var(--top,16px) var(--right,16px) auto auto;width:min(390px,calc(100% - 2*var(--right,16px)));height:calc(100% - 2*var(--top,16px));max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;background:#f2d21c url(img/yellow.webp) center/cover;color:#111;font-family:var(--s);letter-spacing:var(--ls);text-shadow:none}
-#more::backdrop{background:none}
-#more[open]{animation:follow .35s cubic-bezier(.2,.7,.2,1)}
-@keyframes follow{from{clip-path:inset(0 0 100% 100%)}to{clip-path:inset(0)}}
-@media(prefers-reduced-motion:reduce){#more[open]{animation:none}}
-#more .shut{top:var(--in-top,10px);right:var(--in-right,16px);font-size:var(--size,16px)}
-#more.phone{inset:var(--top) 16px auto;width:auto;max-width:420px;height:var(--h);margin:0 auto}
-#more.phone[open]{animation-name:follow-phone}
-@keyframes follow-phone{from{clip-path:inset(50%)}to{clip-path:inset(0)}}
-#more.phone .shut{top:6px;right:16px;font-size:16px}
-#more:focus{outline:0}
-@media(prefers-reduced-motion:reduce){#more.phone[open]{animation:none}}
-#more[open]{animation-name:follow-up}
-@keyframes follow-up{from{clip-path:inset(100% 0 0 100%)}to{clip-path:inset(0)}}
-#more .shut{height:var(--in-h,44px);min-height:0;white-space:nowrap}
-#more .card{position:absolute;left:max(16px,var(--in-right,16px));right:max(16px,var(--in-right,16px));top:12px}
-#more h2{margin:0 0 14px;font:var(--w) calc(30px*var(--z))/1 var(--f);letter-spacing:var(--k)}
-#more p{margin:0;font-size:calc(18px*var(--z));line-height:1.4}
-#more.phone[open]{animation-name:follow-phone}
-#more.phone .shut{height:44px}
-#more.phone .card{top:auto;bottom:16px;left:16px;right:16px}
-#more.phone p{font-size:16px}
-@media(prefers-reduced-motion:reduce){#more[open],#more.phone[open]{animation:none}}
 :root{
   --side:32px; 
   --low:32px;  
@@ -82,37 +57,19 @@ header{top:var(--side);left:var(--side);right:var(--side)}
 :root{--letter-top:14px;--letter-low:7px}@media(max-width:760px){:root{--letter-top:14.5px}}#levels{margin-bottom:-8px}
 
 @media(max-width:800px) and (max-height:480px){#levels#levels{position:static;translate:none}#levels#levels button{min-height:40px}}
+
+#levels>div{min-height:40px;display:flex;align-items:center;justify-content:end;opacity:.88}@media(max-width:800px) and (min-height:481px){#levels>div{min-height:44px}}
 </style>
 </head>
 <body>
 <nav id="top" aria-label="Contact"><a href="mailto:hello@workinprogress.skin">hello@workinprogress.skin</a></nav>
 <div id="z"><div class="l"><img src="img/face.webp" alt="" style="object-position:30% 30%" fetchpriority="high"></div></div>
 <header><div id="door"><svg class="logo" viewBox="0 0 3304 1834" role="img" aria-label="WIP"><use href="#wip"/></svg></div></header>
-<footer><div id="left"><div id="say"><div><p>Coming soon</p></div></div></div><nav id="levels" aria-label="About WIP"><button data-tab="face" aria-haspopup="dialog">Skin</button><button data-tab="skin" aria-haspopup="dialog">Science</button><button data-tab="cells" aria-haspopup="dialog">Ingredients</button><button data-tab="foam" aria-haspopup="dialog">Purity</button></nav></footer>
+<footer><div id="left"><div id="say"><div><p>Coming soon</p></div></div></div><div id="levels"><div>Made for the work in progress</div></div></footer>
 <div class="grain" style="opacity:.3"></div>
-<dialog id="more" class="view"><button class="shut" id="less">Close</button><div class="card" data-c="face" hidden><h2>Skin</h2><p></p></div><div class="card" data-c="skin" hidden><h2>Science</h2><p>Made from deep research in published skin science</p></div><div class="card" data-c="cells" hidden><h2>Ingredients</h2><p>Cosmetological actives that work beyond the surface</p></div><div class="card" data-c="foam" hidden><h2>Purity</h2><p>Sourcing only the purest pharmaceutical grade chemical isolates from nature</p></div></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <mask id="no-tube" maskUnits="userSpaceOnUse" x="-60" y="0" width="3500" height="1840"><rect x="-60" width="3500" height="1840" fill="#fff"/><g fill="#000"><path d="M8 0H192V30L188 34 164 404Q162 420 146 424V492Q146 500 138 500H62Q54 500 54 492V424Q38 420 36 404L12 34 8 30Z" transform="translate(-37.665600000000005 1423.184) rotate(-90) scale(5.06184 6.6185728)"/></g></mask>
 <mask id="no-word" maskUnits="userSpaceOnUse" x="-60" y="0" width="3500" height="1840"><rect x="-60" width="3500" height="1840" fill="#fff"/><g fill="#000"><path d="M378 0 20 1834H302L604 128.953125L509 123.221875L792 1834H1094L1377 123.221875L1282 128.953125L1584 1834H1862L1508 0H1170L894 1544.571875H992L716 0Z" transform="translate(-20 1834) scale(1 -1)"/><path d="M85 1834H335V0H85Z" transform="translate(1822 1834) scale(1 -1)"/><path d="M302 642.6V817.6H801Q831 817.6 851.5 827.1Q872 836.6 872 867.6V1584Q872 1616 851.5 1625Q831 1634 801 1634H318V0H68V1834H762Q837 1834 902.5 1823.5Q968 1813 1017 1786Q1066 1759 1094 1710Q1122 1661 1122 1584V867.6Q1122 790.6 1094 745.6Q1066 700.6 1017 678.6Q968 656.6 902.5 649.6Q837 642.6 762 642.6Z" transform="translate(2202 1834) scale(1 -1)"/></g></mask>
 <symbol id="wip" viewBox="0 0 3304 1834"><g mask="url(#no-tube)"><path d="M378 0 20 1834H302L604 128.953125L509 123.221875L792 1834H1094L1377 123.221875L1282 128.953125L1584 1834H1862L1508 0H1170L894 1544.571875H992L716 0Z" transform="translate(-20 1834) scale(1 -1)"/><path d="M85 1834H335V0H85Z" transform="translate(1822 1834) scale(1 -1)"/><path d="M302 642.6V817.6H801Q831 817.6 851.5 827.1Q872 836.6 872 867.6V1584Q872 1616 851.5 1625Q831 1634 801 1634H318V0H68V1834H762Q837 1834 902.5 1823.5Q968 1813 1017 1786Q1066 1759 1094 1710Q1122 1661 1122 1584V867.6Q1122 790.6 1094 745.6Q1066 700.6 1017 678.6Q968 656.6 902.5 649.6Q837 642.6 762 642.6Z" transform="translate(2202 1834) scale(1 -1)"/></g><g mask="url(#no-word)"><path d="M8 0H192V30L188 34 164 404Q162 420 146 424V492Q146 500 138 500H62Q54 500 54 492V424Q38 420 36 404L12 34 8 30Z" transform="translate(-37.665600000000005 1423.184) rotate(-90) scale(5.06184 6.6185728)"/></g></symbol></defs></svg>
-<script>
-{
-const phone=matchMedia('(max-width:600px),(max-height:480px)');
-const more=document.querySelector('#more');
-if(more){let tab=null;const put=(k,v)=>more.style.setProperty(k,v),less=more.querySelector('#less');
-  function fit(){
-    more.classList.toggle('phone',phone.matches);
-    if(phone.matches){const v=visualViewport,h=Math.min(240,v.height-16);put('--h',h+'px');put('--top',v.offsetTop+(v.height-h)/2+'px')}
-    else{const b=tab.getBoundingClientRect(),gap=innerWidth-b.right,right=gap>=32?16:gap/2;
-      put('--top',right+'px');put('--right',right+'px');put('--in-top',b.top-right+'px');put('--in-right',gap-right+'px');put('--in-h',b.height+'px');put('--size',getComputedStyle(tab).fontSize)}}
-  more.tabIndex=-1;
-  document.querySelector('#levels').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(!t)return;tab=t;
-    more.querySelectorAll('.card').forEach(c=>c.hidden=c.dataset.c!==t.dataset.tab);more.setAttribute('aria-label',t.textContent);fit();more.showModal();more.focus()});
-  less.onclick=()=>more.close();
-  more.addEventListener('click',e=>{if(e.target!==more)return;const r=more.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)more.close()});
-  const redo=()=>more.open&&fit();addEventListener('resize',redo);visualViewport.addEventListener('resize',redo);visualViewport.addEventListener('scroll',redo);
-}
-}
-</script>
 </body>
 </html>
