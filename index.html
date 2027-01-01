@@ -18,7 +18,7 @@ body{overflow:hidden;background:#000;color:#fff;-webkit-font-smoothing:antialias
 #still,video,#veil{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}video{visibility:hidden}video.on{visibility:visible}
 /* the dark layer over the video, with the name and the words cut out of it; #glow brightens the video inside the words. --left is how much of the tint stays over it. The real text lies on top, so it can be selected and read aloud */
 #veil{background:#000000c4;-webkit-mask-composite:xor!important;mask-composite:exclude!important}
-#glow{position:fixed;inset:0;mix-blend-mode:color-dodge;pointer-events:none}#paper :is(q,cite),#line{color:color-mix(in srgb,var(--words) var(--left),transparent)}
+#glow{position:fixed;inset:0;mix-blend-mode:color-dodge;pointer-events:none}#paper :is(q,cite){color:color-mix(in srgb,var(--words) var(--left),transparent)}#line{color:#fff}
 #page{position:fixed;inset:0;padding:var(--side);display:grid;grid-template:"logo" auto "soon" auto "paper" minmax(0,1fr) "foot" auto/minmax(0,1fr);color:var(--words)}
 #logo{grid-area:logo;width:100%;margin-bottom:22px}
 #soon{grid-area:soon;font:400 calc(15vw*var(--k,1))/.8 var(--serif);letter-spacing:-.03em;white-space:nowrap;z-index:2;margin:-.24em 0 .16em;position:relative;color:#fff}
@@ -80,7 +80,7 @@ const LIFT=()=>3,STRONG=()=>1.5,ink=document.createElement('canvas'),pot=ink.get
 function carve(){const d=Math.min(2,devicePixelRatio||1),R=document.createRange(),spaced='letterSpacing' in pot;ink.width=innerWidth*d;ink.height=innerHeight*d;pot.scale(d,d);
  const write=(text,x,y)=>pot.fillText(text,x,y),put=e=>{const s=getComputedStyle(e),n=e.firstChild,font=v=>pot.font=`${s.fontStyle} ${s.fontWeight} ${v}px ${s.fontFamily}`,adjust=parseFloat(s.fontSizeAdjust);let z=parseFloat(s.fontSize);if(adjust){font(200);z*=adjust*200/pot.measureText('x').actualBoundingBoxAscent}font(z);if(spaced)pot.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing;pot.globalAlpha=Math.min(1,s.opacity*(e.parentNode===fade?STRONG():1));const up=pot.measureText('H').fontBoundingBoxAscent;
   for(const m of n.data.matchAll(/\S+/g)){R.setStart(n,m.index);R.setEnd(n,m.index+m[0].length);const b=R.getClientRects();if(b.length===1&&spaced)write(m[0],b[0].left,b[0].top+up);else for(let i=0;i<m[0].length;i++){R.setStart(n,m.index+i);R.setEnd(n,m.index+i+1);const c=R.getBoundingClientRect();write(m[0][i],c.left,c.top+up)}}};
- [fade.firstChild,...lift.children,line,line.querySelector('span')].forEach(put);
+ [fade.firstChild,...lift.children].forEach(put);
  const pic=`url(${ink.toDataURL()}) 0 0/100% 100% no-repeat`,g=Math.round(255*(1-1/LIFT()));veil.style.webkitMask=veil.style.mask=pic+','+hole;glow.style.webkitMask=glow.style.mask=pic;glow.style.background=`rgb(${g},${g},${g})`}
 /* cuts the name out of the dark layer */
 let hole='';
