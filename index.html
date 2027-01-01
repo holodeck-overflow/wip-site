@@ -29,8 +29,11 @@ body:not(.see) #film{translate:0 calc(var(--side) + var(--tall)/2 - 50vh)}
  font:300 20px/1.24 Zodiak,Georgia,serif;font-size-adjust:.45;columns:var(--cols,2);column-gap:1.3em;column-fill:auto;text-align:justify;hyphens:auto;-webkit-hyphens:auto;hanging-punctuation:first last}
 #paper p{text-indent:1.3em;orphans:1;widows:1}#paper p:first-child{text-indent:0}
 q{quotes:none;opacity:var(--fade)}cite{opacity:var(--fade)}
-b,#paper a{font-family:Archivo,Arial,sans-serif;font-weight:700;font-size-adjust:.5;hyphens:none;-webkit-hyphens:none}
-#paper a{color:inherit;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em}
+b,#paper a,#paper :is(input,button){font-family:Archivo,Arial,sans-serif;font-weight:700;font-size-adjust:.5;hyphens:none;-webkit-hyphens:none}
+#paper a,#paper button{color:inherit;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.16em}
+form{display:inline}#paper :is(input,button){font-size:1em;line-height:1;border:0;border-radius:0;background:none;color:inherit;text-indent:0}
+#paper input{width:9.5em;max-width:100%;border-bottom:.06em solid;outline-offset:2px}input::placeholder{color:inherit;opacity:1}
+#paper button{cursor:pointer}
 .phone{display:none}
 
 /* upright phones and tablets have their own rules: three-line logo, one column, fewer quotes, taller places to press */
@@ -39,7 +42,7 @@ b,#paper a{font-family:Archivo,Arial,sans-serif;font-weight:700;font-size-adjust
  #paper{columns:1;line-height:1.26;text-align:left;hyphens:manual;-webkit-hyphens:manual}
  .more{display:none}.phone{display:inline}
  #paper p,#paper p:first-child{text-indent:0}#paper p+p{text-indent:1.3em}
- #paper a{padding-block:10px;margin-block:-10px}
+ #paper :is(a,button,input){padding-block:10px;margin-block:-10px}#paper input{font-size:max(16px,1em);width:8.6em;border:0;background:linear-gradient(currentColor 0 0) 0 calc(100% - 9px)/100% 1.5px no-repeat}
 }
 @media(min-width:600px) and (max-width:800px) and (orientation:portrait){.more{display:inline}.phone{display:none}}
 /* sideways phones */
@@ -54,7 +57,7 @@ b,#paper a{font-family:Archivo,Arial,sans-serif;font-weight:700;font-size-adjust
 <p class="first"><q class="more">When on board H.M.S. ‘Beagle,’ as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America, and in the geological relations of the present to the past inhabitants of that continent. </q><b class="more">Coming soon. </b><q>These facts seemed to me to throw some light on the origin of species—that mystery of mysteries, as it has been called by one of our greatest philosophers.</q><b class="phone"> Coming soon.</b></p>
 <p><q class="more">It may be said that natural selection is daily and hourly scrutinising, throughout the world, every variation, even the slightest; rejecting that which is bad, preserving and adding up all that is good; silently and insensibly working, whenever and wherever opportunity offers, at the improvement of each organic being in relation to its organic and inorganic conditions of life. </q><b class="more">Skincare made for the work in progress. </b><q>We see nothing of these slow changes in progress, until the hand of time has marked the long lapse of ages, and then so imperfect is our view into long past geological ages, that we only see that the forms of life are now different from what they formerly were.</q><b class="phone"> Skincare made for the work in progress.</b></p>
 <p class="more"><q>It is interesting to contemplate an entangled bank, clothed with many plants of many kinds, with birds singing on the bushes, with various insects flitting about, and with worms crawling through the damp earth, and to reflect that these elaborately constructed forms, so different from each other, and dependent on each other in so complex a manner, have all been produced by laws acting around us.</q></p>
-<p><a href="mailto:hello@workinprogress.skin">hello@<wbr>workinprogress.skin</a> <q>There is grandeur in this view of life, with its several powers, having been originally breathed into a few forms or into one; and that, whilst this planet has gone cycling on according to the fixed law of gravity, from so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.</q> <cite>C. Darwin, On the Origin of Species, 1859.</cite></p>
+<p><a href="mailto:hello@workinprogress.skin">hello@<wbr>workinprogress.skin</a> <q>There is grandeur in this view of life, with its several powers, having been originally breathed into a few forms or into one; and that, whilst this planet has gone cycling on according to the fixed law of gravity, from so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.</q> <form id="follow" novalidate><input id="email" type="email" autocomplete="email" placeholder="Your email" aria-label="Your email"> <button>Follow</button></form> <cite>C. Darwin, On the Origin of Species, 1859.</cite></p>
 </main>
 <script>
 {
@@ -77,9 +80,12 @@ function load(){const n='video/evolution'+(tall.matches?'-tall':'-wide');round=l
 load();tall.onchange=load;$('#logo').onclick=()=>film.paused?film.play().catch(()=>{}):film.pause();
 
 /* the largest type that still fits under the logo */
-function fit(){let a=9,b=90;const over=()=>paper.scrollHeight>paper.clientHeight+1||paper.scrollWidth>paper.clientWidth+1;
+function fit(){if(document.activeElement?.id==='email'&&tall.matches)return; /* the keyboard is open */
+  let a=9,b=90;const over=()=>paper.scrollHeight>paper.clientHeight+1||paper.scrollWidth>paper.clientWidth+1;
   while(b-a>.15){const m=(a+b)/2;paper.style.fontSize=m+'px';over()?b=m:a=m}paper.style.fontSize=a+'px'}
-addEventListener('resize',fit);document.fonts.onloadingdone=fit;fit();
+addEventListener('resize',fit);document.fonts.onloadingdone=fit;$('#email').onblur=()=>setTimeout(fit,300);fit();
+/* Follow does nothing yet: no email service is connected, and nothing typed is sent or saved */
+$('#follow').onsubmit=e=>e.preventDefault();
 }
 </script>
 </body>
